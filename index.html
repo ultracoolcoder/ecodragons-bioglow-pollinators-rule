@@ -71,6 +71,9 @@ nav a:hover{background:var(--panel)}
 
 /* story */
 #story{background:var(--deep);border-block:1px solid var(--line)}
+#scard{border-color:var(--c,var(--pollen));box-shadow:0 0 28px -8px var(--c,var(--pollen))}
+.stage .art svg{display:block;width:180px;max-width:100%;height:auto;margin-bottom:10px;border-radius:12px;background:#0a0d1c}
+.stage .time{font-weight:800;color:var(--c,var(--pollen))}
 .stage{min-height:200px;display:flex;flex-direction:column;justify-content:center}
 .stage .emoji{font-size:3.4rem}
 .dots{display:flex;gap:8px;margin-bottom:16px}
@@ -125,7 +128,7 @@ footer li{margin-bottom:.3em}
   <div class="wrap">
     <strong>BioGlow Garden</strong>
     <a href="#meet">Meet them</a>
-    <a href="#story">A bee's day</a>
+    <a href="#story">A day in the life</a>
     <a href="#problems">Problems</a>
     <a href="#help">How to help</a>
     <a href="#quiz">Quiz</a>
@@ -159,9 +162,10 @@ footer li{margin-bottom:.3em}
 
 <section id="story">
   <div class="wrap">
-    <h2>A day in the life of a honey bee</h2>
-    <p>Follow one bee on her trip. At the end, you make a choice.</p>
-    <div class="card">
+    <h2>A day (and night) in the life</h2>
+    <p>Pick a pollinator and follow it on its trip. At the end, you make a choice.</p>
+    <div class="tabs" role="tablist" aria-label="Stories" id="stabs"></div>
+    <div class="card" id="scard" role="tabpanel">
       <div class="dots" id="sdots" aria-hidden="true"></div>
       <div class="stage" id="stage" aria-live="polite"></div>
       <div class="row" id="sbtns"></div>
@@ -265,7 +269,8 @@ const P=[
  {n:'Moths',e:'🌙',c:'#b9a6ff',t:'The night shift',f:[
   'Many flowers open at night and are pale and sweet-smelling so moths can find them in the dark.',
   'Moths pollinate while most other pollinators are asleep.',
-  'Bright outdoor lights can confuse moths and keep them from feeding.']},
+  'Bright outdoor lights can confuse moths and keep them from feeding.',
+  'Not all moths are brown! Some are bright and colorful, and some can hover at flowers like tiny hummingbirds.']},
  {n:'Bats',e:'🦇',c:'#4df0d0',t:'Flying pollinators',f:[
   'Some bats drink nectar and carry pollen on their fur and faces.',
   'Bats help plants like agave and some kinds of cactus and wild bananas.',
@@ -288,30 +293,57 @@ function showP(i){
 P.forEach((p,i)=>{const b=document.createElement('button');b.role='tab';b.textContent=p.e+' '+p.n;b.onclick=()=>showP(i);tabs.appendChild(b)});
 showP(0);
 
-/* ---------- Bee story ---------- */
-const S=[
- {e:'🏠',t:'The hive wakes up. Our bee is a worker, and she has a job: find food for her family.'},
- {e:'🌤️',t:'She flies outside to look for pollen and nectar. Pollen is the bee\'s protein. Nectar is her energy.'},
- {e:'🌼',t:'She finds flowers. Pollen sticks to her fuzzy body. When she visits the next flower, some rubs off. That is pollination, and it helps the plant make seeds and fruit.'},
- {e:'🧑',t:'She sees a human. Humans are huge! What happens next depends on the human…',choice:true}
+/* ---------- Day in the life stories ---------- */
+const MOTH=[
+`<svg viewBox="0 0 160 118" role="img" aria-label="Moth flying after dark" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="160" height="118" rx="16" fill="#171e43"/><g fill="#ffe8b6"><circle cx="24" cy="22" r="2"/><circle cx="142" cy="18" r="2"/><circle cx="119" cy="34" r="1.8"/></g><path d="M114 108V70" stroke="#6dd3a1" stroke-width="5"/><g transform="translate(114 64)"><g fill="#f4efe0"><ellipse cy="-14" ry="17" rx="10"/><ellipse cy="14" ry="17" rx="10"/><ellipse cx="-14" ry="10" rx="17"/><ellipse cx="14" ry="10" rx="17"/></g><circle r="11" fill="#ffcf58"/></g><g transform="translate(55 56)"><path d="M0 0Q-25 -39 -47 -12Q-35 15 -6 11 M0 0Q25 -39 47 -12Q35 15 6 11" fill="#bba5f6" stroke="#e9d7ff" stroke-width="2"/><ellipse rx="7" ry="23" fill="#e8d1b9"/><circle cy="-15" r="7" fill="#e8d1b9"/></g><circle cx="133" cy="30" r="16" fill="#ffe8a7"/></svg>`,
+`<svg viewBox="0 0 160 118" role="img" aria-label="Moth feeding on flower nectar" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="160" height="118" rx="16" fill="#171e43"/><g fill="#ffe8b6"><circle cx="24" cy="22" r="2"/><circle cx="142" cy="18" r="2"/><circle cx="119" cy="34" r="1.8"/></g><path d="M114 108V70" stroke="#6dd3a1" stroke-width="5"/><g transform="translate(114 64)"><g fill="#f4efe0"><ellipse cy="-14" ry="17" rx="10"/><ellipse cy="14" ry="17" rx="10"/><ellipse cx="-14" ry="10" rx="17"/><ellipse cx="14" ry="10" rx="17"/></g><circle r="11" fill="#ffcf58"/></g><g transform="translate(55 56)"><path d="M0 0Q-25 -39 -47 -12Q-35 15 -6 11 M0 0Q25 -39 47 -12Q35 15 6 11" fill="#bba5f6" stroke="#e9d7ff" stroke-width="2"/><ellipse rx="7" ry="23" fill="#e8d1b9"/><circle cy="-15" r="7" fill="#e8d1b9"/></g><path d="M78 55Q90 39 99 49" stroke="#ffdf5b" stroke-width="3" stroke-dasharray="4 4" fill="none"/></svg>`,
+`<svg viewBox="0 0 160 118" role="img" aria-label="Yellow pollen on moth wings and body" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="160" height="118" rx="16" fill="#171e43"/><g fill="#ffe8b6"><circle cx="24" cy="22" r="2"/><circle cx="142" cy="18" r="2"/><circle cx="119" cy="34" r="1.8"/></g><path d="M114 108V70" stroke="#6dd3a1" stroke-width="5"/><g transform="translate(114 64)"><g fill="#f4efe0"><ellipse cy="-14" ry="17" rx="10"/><ellipse cy="14" ry="17" rx="10"/><ellipse cx="-14" ry="10" rx="17"/><ellipse cx="14" ry="10" rx="17"/></g><circle r="11" fill="#ffcf58"/></g><g transform="translate(55 56)"><path d="M0 0Q-25 -39 -47 -12Q-35 15 -6 11 M0 0Q25 -39 47 -12Q35 15 6 11" fill="#bba5f6" stroke="#e9d7ff" stroke-width="2"/><ellipse rx="7" ry="23" fill="#e8d1b9"/><circle cy="-15" r="7" fill="#e8d1b9"/></g><g fill="#ffd54a"><circle cx="86" cy="39" r="4"/><circle cx="98" cy="52" r="4"/><circle cx="78" cy="68" r="3"/></g></svg>`,
+`<svg viewBox="0 0 160 118" role="img" aria-label="Moth moving pollen to another flower" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="160" height="118" rx="16" fill="#171e43"/><g fill="#ffe8b6"><circle cx="24" cy="22" r="2"/><circle cx="142" cy="18" r="2"/><circle cx="119" cy="34" r="1.8"/></g><path d="M114 108V70" stroke="#6dd3a1" stroke-width="5"/><g transform="translate(114 64)"><g fill="#f4efe0"><ellipse cy="-14" ry="17" rx="10"/><ellipse cy="14" ry="17" rx="10"/><ellipse cx="-14" ry="10" rx="17"/><ellipse cx="14" ry="10" rx="17"/></g><circle r="11" fill="#ffcf58"/></g><g transform="translate(-78 0)"><path d="M114 108V70" stroke="#6dd3a1" stroke-width="5"/><g transform="translate(114 64)"><g fill="#f4efe0"><ellipse cy="-14" ry="17" rx="10"/><ellipse cy="14" ry="17" rx="10"/><ellipse cx="-14" ry="10" rx="17"/><ellipse cx="14" ry="10" rx="17"/></g><circle r="11" fill="#ffcf58"/></g></g><g transform="translate(55 56)"><path d="M0 0Q-25 -39 -47 -12Q-35 15 -6 11 M0 0Q25 -39 47 -12Q35 15 6 11" fill="#bba5f6" stroke="#e9d7ff" stroke-width="2"/><ellipse rx="7" ry="23" fill="#e8d1b9"/><circle cy="-15" r="7" fill="#e8d1b9"/></g><path d="M76 70Q89 73 98 68" stroke="#70f7d5" stroke-width="4" stroke-dasharray="4 4" fill="none"/><g fill="#ffd54a"><circle cx="94" cy="60" r="4"/><circle cx="104" cy="68" r="3"/></g></svg>`
 ];
-let si=0;const stage=document.getElementById('stage'),sb=document.getElementById('sbtns'),sd=document.getElementById('sdots');
+const ST=[
+ {n:"Bee's day",e:'🐝',c:'#ffd54a',next:1,nextLabel:'When the sun sets, follow a moth →',steps:[
+  {e:'🏠',t:'The hive wakes up. Our bee is a worker, and she has a job: find food for her family.'},
+  {e:'🌤️',t:'She flies outside to look for pollen and nectar. Pollen is the bee\'s protein. Nectar is her energy.'},
+  {e:'🌼',t:'She finds flowers. Pollen sticks to her fuzzy body. When she visits the next flower, some rubs off. That is pollination, and it helps the plant make seeds and fruit.'},
+  {e:'🧑',t:'She sees a human. Humans are huge! What happens next depends on the human…',choice:{
+   good:['Stay calm and walk away',`<div class="emoji" aria-hidden="true">😊</div><p><strong>Great choice!</strong> Bees almost never sting unless they feel threatened. She flies on, visits more flowers, and brings food home.</p>`],
+   bad:['Swat at her',`<div class="emoji" aria-hidden="true">😬</div><p>The bee feels in danger and stings. A honey bee\'s stinger has tiny barbs that stay stuck in skin, and when she pulls away it tears out part of her body. A honey bee usually dies after stinging a person. Bees only sting to protect themselves or their hive, so staying calm keeps both of you safe.</p>`]}}]},
+ {n:"Moth's night",e:'🌙',c:'#b9a6ff',steps:[
+  {art:MOTH[0],t:'The sun has set and the bee is asleep, but the garden is still open. A moth wakes up and follows a pale flower\'s sweet smell in the dark.'},
+  {art:MOTH[1],t:'Its long, straw-like tongue uncurls and reaches deep inside the flower for nectar.'},
+  {art:MOTH[2],t:'Tiny pollen grains brush onto its fuzzy body.'},
+  {art:MOTH[3],t:'At the next flower, some of the pollen rubs off. That is pollination, and seeds may grow!'},
+  {e:'💡',t:'The moth flies near a house with a bright porch light. Lights can confuse moths and pull them away from flowers. What should the people inside do?',choice:{
+   good:['Turn the porch light off',`<div class="emoji" aria-hidden="true">😊</div><p><strong>Great choice!</strong> In the dark, the moth finds its way back to the flowers and keeps pollinating all night.</p>`],
+   bad:['Leave it on all night',`<div class="emoji" aria-hidden="true">😟</div><p>The moth circles the light for hours instead of feeding, and the flowers nearby don\'t get pollinated. Turning off lights you don\'t need helps moths and bats.</p>`]}}]}
+];
+let cur=0,si=0;
+const stage=document.getElementById('stage'),sb=document.getElementById('sbtns'),sd=document.getElementById('sdots'),stabs=document.getElementById('stabs'),scard=document.getElementById('scard');
+function showStory(i){
+  cur=i;si=0;scard.style.setProperty('--c',ST[i].c);
+  [...stabs.children].forEach((b,j)=>{b.setAttribute('aria-selected',j===i);b.style.setProperty('--c',ST[j].c)});
+  renderS();
+}
 function renderS(end){
+  const S=ST[cur].steps;
   sd.innerHTML=S.map((_,i)=>`<span class="${i<=si?'on':''}"></span>`).join('');
   sb.innerHTML='';
   if(end){
-    stage.innerHTML=end.html;
-    sb.append(btn('Start over',()=>{si=0;renderS()},'btn alt'));return;
+    stage.innerHTML=end;
+    sb.append(btn('Start over',()=>{si=0;renderS()},'btn alt'));
+    if(ST[cur].next!=null)sb.append(btn(ST[cur].nextLabel,()=>{showStory(ST[cur].next);stabs.scrollIntoView()}));
+    return;
   }
   const s=S[si];
-  stage.innerHTML=`<div class="emoji" aria-hidden="true">${s.e}</div><p>${s.t}</p>`;
+  stage.innerHTML=(s.art?`<div class="art">${s.art}</div>`:`<div class="emoji" aria-hidden="true">${s.e}</div>`)+(s.time?`<span class="time">${s.time}</span>`:'')+`<p>${s.t}</p>`;
   if(s.choice){
-    sb.append(btn('Stay calm and walk away',()=>renderS({html:`<div class="emoji" aria-hidden="true">😊</div><p><strong>Great choice!</strong> Bees almost never sting unless they feel threatened. She flies on, visits more flowers, and brings food home.</p>`})));
-    sb.append(btn('Swat at her',()=>renderS({html:`<div class="emoji" aria-hidden="true">😬</div><p>The bee feels in danger and stings. A honey bee\'s stinger has tiny barbs that stay stuck in skin, and when she pulls away it tears out part of her body. A honey bee usually dies after stinging a person. Bees only sting to protect themselves or their hive, so staying calm keeps both of you safe.</p>`}),'btn alt'));
+    sb.append(btn(s.choice.good[0],()=>renderS(s.choice.good[1])));
+    sb.append(btn(s.choice.bad[0],()=>renderS(s.choice.bad[1]),'btn alt'));
   }else sb.append(btn('Next',()=>{si++;renderS()}));
 }
 function btn(t,f,cls='btn'){const b=document.createElement('button');b.className=cls;b.textContent=t;b.onclick=f;return b}
-renderS();
+ST.forEach((p,i)=>{const b=document.createElement('button');b.role='tab';b.textContent=p.e+' '+p.n;b.onclick=()=>showStory(i);stabs.appendChild(b)});
+showStory(0);
 
 /* ---------- Threats ---------- */
 const T=[
